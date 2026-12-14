@@ -185,3 +185,6 @@ yarn-error.log*
 # Claude Code (nur lokal)
 CLAUDE.md
 .claude/settings.local.json
+
+# PyCharm
+.idea/
