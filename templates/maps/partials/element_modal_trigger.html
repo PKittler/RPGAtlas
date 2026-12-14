@@ -1,4 +1,5 @@
 {# HTMX-Partial: Trigger-Popup-Modal #}
+<div id="element-popup-title" hx-swap-oob="innerHTML">{{ element.trigger.name|default:"Trigger" }}</div>
 {% with trigger=element.trigger %}
 <div>
     <div class="text-gray-200 leading-relaxed mb-5 text-sm">

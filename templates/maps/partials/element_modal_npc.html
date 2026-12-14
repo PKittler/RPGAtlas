@@ -1,4 +1,5 @@
 {# HTMX-Partial: NPC-Popup-Modal #}
+<div id="element-popup-title" hx-swap-oob="innerHTML">{{ element.npc.name|default:"NPC" }}</div>
 {% with npc=element.npc %}
 <div>
     {% if npc.image %}

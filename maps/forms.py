@@ -96,8 +96,9 @@ class GateForm(forms.ModelForm):
 class NPCForm(forms.ModelForm):
     class Meta:
         model = NPC
-        fields = ['image', 'dialogue_text', 'button_type', 'quest']
+        fields = ['name', 'image', 'dialogue_text', 'button_type', 'quest']
         labels = {
+            'name': 'Name',
             'image': 'Bild (optional)',
             'dialogue_text': 'Dialogtext',
             'button_type': 'Button-Typ',
@@ -131,8 +132,9 @@ class NPCForm(forms.ModelForm):
 class ItemForm(forms.ModelForm):
     class Meta:
         model = Item
-        fields = ['image', 'description_text']
+        fields = ['name', 'image', 'description_text']
         labels = {
+            'name': 'Name',
             'image': 'Bild (optional)',
             'description_text': 'Beschreibung',
         }
@@ -153,8 +155,9 @@ class ItemForm(forms.ModelForm):
 class TriggerForm(forms.ModelForm):
     class Meta:
         model = Trigger
-        fields = ['description_text']
+        fields = ['name', 'description_text']
         labels = {
+            'name': 'Name',
             'description_text': 'Beschreibung',
         }
         widgets = {

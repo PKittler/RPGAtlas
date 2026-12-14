@@ -45,9 +45,9 @@
                 <div class="mb-4">
                     <label class="form-label">{{ form.role.label }}</label>
                     <select name="role" class="form-input">
-                        {% for value, label in form.role.choices %}
+                        {% for value, label in form.role.field.choices %}
                         <option value="{{ value }}"
-                            {% if form.role.value == value or value == 'gamemaster' and not form.role.value %}selected{% endif %}>
+                            {% if form.role.value == value %}selected{% elif value == 'gamemaster' and not form.role.value %}selected{% endif %}>
                             {{ label }}
                         </option>
                         {% endfor %}

@@ -1,4 +1,5 @@
 {# HTMX-Partial: Item-Popup-Modal #}
+<div id="element-popup-title" hx-swap-oob="innerHTML">{{ element.item.name|default:"Item" }}</div>
 {% with item=element.item %}
 <div>
     {% if item.image %}

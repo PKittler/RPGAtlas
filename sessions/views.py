@@ -193,13 +193,14 @@ def session_create(request):
         char.current_session = session
         char.save(update_fields=['current_session'])
 
-        SessionParticipant.objects.create(
+        participant = SessionParticipant.objects.create(
             session=session,
             user=request.user,
             character=char,
             role=d['role'],
             is_confirmed=True,
         )
+        _assign_session_color(session, char)
 
         messages.success(request, f'Session „{session.title}" erstellt.')
         return redirect('game_sessions:session_lobby', pk=session.pk)
@@ -372,9 +373,15 @@ def participant_confirm(request, participant_pk):
     role = request.POST.get('role', 'player')
     if role not in dict(SessionParticipant.ROLE_CHOICES):
         role = 'player'
+    # Nur ein Spielleiter pro Session erlaubt
+    if role == 'gamemaster' and SessionParticipant.objects.filter(
+        session=p.session, role='gamemaster', is_removed=False,
+    ).exclude(pk=p.pk).exists():
+        role = 'player'
     p.is_confirmed = True
     p.role = role
     p.save(update_fields=['is_confirmed', 'role'])
+    _assign_session_color(p.session, p.character)
     return redirect('game_sessions:session_lobby', pk=p.session_id)
 
 
@@ -492,11 +499,11 @@ def session_view(request, pk):
         'is_stale': is_stale,
         'my_participant': my_participant,
         'characters': characters_data,   # für Template-Iteration (Sidebar)
-        'session_data_json': json.dumps(session_data),
-        'map_data_json': json.dumps(map_data),
-        'gates_json': json.dumps(gates),
-        'elements_json': json.dumps(elements),
-        'characters_json': json.dumps(characters_data),
+        'session_data_json': session_data,
+        'map_data_json': map_data,
+        'gates_json': gates,
+        'elements_json': elements,
+        'characters_json': characters_data,
     })
 
 

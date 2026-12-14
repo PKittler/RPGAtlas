@@ -16,6 +16,11 @@ class SessionCreateForm(forms.Form):
         queryset=None, label='Deine Figur',
         empty_label='— Figur auswählen —',
     )
+    role = forms.ChoiceField(
+        choices=SessionParticipant.ROLE_CHOICES,
+        label='Deine Rolle',
+        initial='gamemaster',
+    )
     map_set = forms.ModelChoiceField(
         queryset=None, label='Karten-Set',
         empty_label='— Karten-Set auswählen —',

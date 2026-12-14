@@ -140,10 +140,23 @@ class MapElement(models.Model):
         verbose_name = 'Karten-Element'
         verbose_name_plural = 'Karten-Elemente'
 
+    def get_label(self):
+        try:
+            if self.element_type == 'npc':
+                return self.npc.name or 'NPC'
+            elif self.element_type == 'item':
+                return self.item.name or 'Item'
+            elif self.element_type == 'trigger':
+                return self.trigger.name or 'Trigger'
+        except Exception:
+            pass
+        return self.get_element_type_display()
+
     def to_dict(self):
         return {
             'id': self.pk,
             'element_type': self.element_type,
+            'label': self.get_label(),
             'x_pos': self.x_pos,
             'y_pos': self.y_pos,
             'is_conditional': self.is_conditional,
@@ -170,6 +183,7 @@ class NPC(models.Model):
     element = models.OneToOneField(
         MapElement, on_delete=models.CASCADE, related_name='npc',
     )
+    name = models.CharField(max_length=100, verbose_name='Name', default='')
     image = models.ImageField(
         upload_to='maps/npcs/', null=True, blank=True, verbose_name='Bild',
     )
@@ -187,6 +201,7 @@ class Item(models.Model):
     element = models.OneToOneField(
         MapElement, on_delete=models.CASCADE, related_name='item',
     )
+    name = models.CharField(max_length=100, verbose_name='Name', default='')
     image = models.ImageField(
         upload_to='maps/items/', null=True, blank=True, verbose_name='Bild',
     )
@@ -197,4 +212,5 @@ class Trigger(models.Model):
     element = models.OneToOneField(
         MapElement, on_delete=models.CASCADE, related_name='trigger',
     )
+    name = models.CharField(max_length=100, verbose_name='Name', default='')
     description_text = models.TextField(verbose_name='Beschreibung')

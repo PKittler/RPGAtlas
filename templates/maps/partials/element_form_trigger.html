@@ -10,6 +10,13 @@
     <input type="hidden" name="y_pos" value="{{ y_pos }}">
 
     <div class="mb-4">
+        <label class="form-label">Name *</label>
+        <input type="text" name="name" class="form-input" required
+               placeholder="Name des Triggers" value="{{ form.name.value|default:'' }}">
+        {% for e in form.name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <div class="mb-4">
         <label class="form-label">Beschreibung</label>
         <textarea name="description_text" rows="4"
                   class="form-input"

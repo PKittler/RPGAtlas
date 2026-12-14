@@ -13,8 +13,8 @@
     overflow: hidden;
   }
   #session-map {
-    flex: 1;
-    min-width: 0;
+    position: absolute;
+    inset: 0;
   }
   #session-sidebar {
     width: 280px;
@@ -31,10 +31,12 @@
     inset: 0;
     background: rgba(0,0,0,.65);
     z-index: 1000;
-    display: flex;
     align-items: center;
     justify-content: center;
     padding: 1rem;
+  }
+  .map-modal-backdrop:not([hidden]) {
+    display: flex;
   }
   .map-modal-box {
     background: #1f2937;
@@ -239,7 +241,7 @@
 <div id="element-popup-modal" class="map-modal-backdrop" hidden>
     <div class="map-modal-box">
         <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-semibold text-white">Element</h2>
+            <h2 class="text-lg font-semibold text-white" id="element-popup-title">Element</h2>
             <button id="btn-close-element-popup-modal"
                     class="text-gray-400 hover:text-white transition-colors text-2xl leading-none"
                     aria-label="Schließen">✕</button>

@@ -22,6 +22,12 @@ class QuestStep(models.Model):
     quest = models.ForeignKey(Quest, on_delete=models.CASCADE, related_name='steps')
     order = models.PositiveIntegerField(verbose_name='Reihenfolge')
     description = models.TextField(verbose_name='Beschreibung')
+    linked_element = models.ForeignKey(
+        'maps.MapElement', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='quest_steps',
+        verbose_name='Verknüpftes Karten-Element (optional)',
+        help_text='Interaktion mit diesem Element schließt den Schritt ab.',
+    )
 
     class Meta:
         ordering = ['order']
@@ -45,3 +51,17 @@ class CharacterQuest(models.Model):
 
     class Meta:
         unique_together = [('character', 'quest', 'session')]
+
+
+class CharacterQuestStep(models.Model):
+    """Speichert, welche Quest-Schritte eine Figur bereits abgeschlossen hat."""
+    character_quest = models.ForeignKey(
+        CharacterQuest, on_delete=models.CASCADE, related_name='step_completions',
+    )
+    step = models.ForeignKey(QuestStep, on_delete=models.CASCADE)
+    completed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [('character_quest', 'step')]
+        verbose_name = 'Abgeschlossener Quest-Schritt'
+        verbose_name_plural = 'Abgeschlossene Quest-Schritte'

@@ -51,6 +51,9 @@
     leafletMap.fitBounds([[tb.south, tb.west], [tb.north, tb.east]]);
   }
 
+  // Zoom-Steuerung nach unten rechts, damit sie die Toolbar oben links nicht verdeckt
+  leafletMap.zoomControl.setPosition('bottomright');
+
   // ── Koordinaten-Umrechnung ─────────────────────────────────────────────
   function relToLatLng(x, y) {
     if (mapData.type === 'image') {

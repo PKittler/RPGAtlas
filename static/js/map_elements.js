@@ -193,13 +193,35 @@
     window.leafletMap.getContainer().style.cursor = '';
   }
 
+  // Global exponieren, damit andere Module sie aufrufen können
+  window.closeElementAddModal = closeElementAddModal;
+
   var btnCloseAddModal = document.getElementById('btn-close-element-add-modal');
   if (btnCloseAddModal) btnCloseAddModal.addEventListener('click', closeElementAddModal);
 
-  // HX-Trigger: elementAdded → Marker hinzufügen + Modal schließen
+  // Zuverlässiger Ansatz: htmx:afterRequest-Event lesen statt HX-Trigger-Bubbling
+  document.body.addEventListener('htmx:afterRequest', function (evt) {
+    if (!evt.detail || !evt.detail.successful) return;
+    if (!evt.detail.target || evt.detail.target.id !== 'element-add-modal-content') return;
+    var xhr = evt.detail.xhr;
+    if (!xhr) return;
+    try {
+      var triggerHeader = xhr.getResponseHeader('HX-Trigger');
+      if (!triggerHeader) return;
+      var triggers = JSON.parse(triggerHeader);
+      if (triggers.elementAdded) {
+        addElementMarker(triggers.elementAdded);
+        closeElementAddModal();
+      }
+    } catch (e) {}
+  });
+
+  // Fallback: Standard-Event-Bubbling (ältere HTMX-Versionen)
   document.body.addEventListener('elementAdded', function (e) {
-    addElementMarker(e.detail);
-    closeElementAddModal();
+    if (e.detail && e.detail.id && !elementMarkers[e.detail.id]) {
+      addElementMarker(e.detail);
+      closeElementAddModal();
+    }
   });
 
   // HX-Trigger: elementDeleted → Marker entfernen

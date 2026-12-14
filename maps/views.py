@@ -89,7 +89,7 @@ def _check_element_conditions(element, user, session):
 
 def _get_visible_elements(map_obj, user, is_owner):
     """Gibt die für den User sichtbaren MapElements als Liste von dicts zurück."""
-    elements = map_obj.elements.prefetch_related('conditions')
+    elements = map_obj.elements.select_related('npc', 'item', 'trigger').prefetch_related('conditions')
     if is_owner:
         return [el.to_dict() for el in elements]
     active_session = _get_user_active_session(user, map_obj)
@@ -205,6 +205,7 @@ def map_add(request, mapset_pk):
                 img = PILImage.open(uploaded)
                 map_obj.image_width = img.width
                 map_obj.image_height = img.height
+                uploaded.seek(0)  # Dateizeiger zurücksetzen, damit Django die Datei vollständig speichern kann
 
         elif mapset.map_type == 'tiles':
             map_obj.save()  # Datei erst speichern, dann Pfad nutzen
@@ -293,10 +294,10 @@ def map_view(request, pk):
     return render(request, 'maps/map_view.html', {
         'map': map_obj,
         'mapset': map_obj.map_set,
-        'map_data_json': json.dumps(map_data),
-        'gates_json': json.dumps(gates),
-        'ads_json': json.dumps(ads),
-        'elements_json': json.dumps(elements),
+        'map_data_json': map_data,
+        'gates_json': gates,
+        'ads_json': ads,
+        'elements_json': elements,
         'is_owner': is_owner,
     })
 
@@ -338,8 +339,18 @@ def gate_add(request, map_pk):
         gate.y_pos = float(request.POST.get('y_pos', 0.5))
         gate.save()
 
-        # HX-Trigger: JS-Event auslösen, damit Leaflet den Marker hinzufügt
-        gate_data = json.dumps(gate.to_dict())
+        # Rückgate auf der Zielkarte automatisch anlegen
+        if gate.target_map:
+            from .models import Gate as GateModel
+            GateModel.objects.create(
+                source_map=gate.target_map,
+                target_map=map_obj,
+                icon_type=gate.icon_type,
+                label=f'← {map_obj.title}',
+                x_pos=0.5,
+                y_pos=0.5,
+            )
+
         response = render(request, 'maps/partials/gate_form_success.html', {
             'gate': gate,
         })
@@ -600,6 +611,34 @@ def element_action(request, element_pk):
                 )
         except Exception:
             pass
+
+    # Quest-Schritt-Abschluss: prüfen ob dieses Element einen Quest-Schritt abschließt
+    try:
+        from quests.models import CharacterQuest, CharacterQuestStep
+        linked_steps = element.quest_steps.select_related('quest').filter(
+            quest__characterquests__character=participant.character,
+            quest__characterquests__session=active_session,
+            quest__characterquests__status='active',
+        )
+        for step in linked_steps:
+            cq = CharacterQuest.objects.filter(
+                character=participant.character,
+                quest=step.quest,
+                session=active_session,
+                status='active',
+            ).first()
+            if cq:
+                CharacterQuestStep.objects.get_or_create(
+                    character_quest=cq, step=step,
+                )
+                # Quest abschließen, wenn alle Schritte erledigt
+                total = step.quest.steps.count()
+                done = cq.step_completions.count()
+                if done >= total:
+                    cq.status = 'completed'
+                    cq.save(update_fields=['status'])
+    except Exception:
+        pass
 
     from django.http import HttpResponse
     response = HttpResponse(status=200)

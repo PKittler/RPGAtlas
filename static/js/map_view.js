@@ -58,6 +58,9 @@
     leafletMap.fitBounds([[swLat, swLng], [neLat, neLng]]);
   }
 
+  // Zoom-Steuerung nach unten rechts, damit sie die Toolbar oben links nicht verdeckt
+  leafletMap.zoomControl.setPosition('bottomright');
+
   // ── Koordinaten-Umrechnung ────────────────────────────────────────────
   /**
    * Umrechnung relative Position (0-1) → Leaflet LatLng

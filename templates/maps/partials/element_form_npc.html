@@ -11,6 +11,13 @@
     <input type="hidden" name="y_pos" value="{{ y_pos }}">
 
     <div class="mb-4">
+        <label class="form-label">Name *</label>
+        <input type="text" name="name" class="form-input" required
+               placeholder="Name des NPC" value="{{ form.name.value|default:'' }}">
+        {% for e in form.name.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <div class="mb-4">
         <label class="form-label">Bild (optional)</label>
         <input type="file" name="image" accept="image/*"
                class="block w-full text-sm text-gray-300

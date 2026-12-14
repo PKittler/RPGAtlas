@@ -37,15 +37,6 @@
                     {% for e in form.avatar_image.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
                 </div>
 
-                <div class="mb-6">
-                    <label class="form-label">{{ form.color.label }}</label>
-                    <div class="flex items-center gap-3">
-                        {{ form.color }}
-                        <span class="text-sm text-gray-400">Farbe des Figur-Markers auf der Karte</span>
-                    </div>
-                    {% for e in form.color.errors %}<p class="form-error">{{ e }}</p>{% endfor %}
-                </div>
-
                 <div class="flex gap-3">
                     <button type="submit" class="btn-primary flex-1">Figur erstellen</button>
                     <a href="{% url 'characters:character_list' %}" class="btn-secondary flex-1 text-center">

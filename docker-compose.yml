@@ -37,6 +37,16 @@ services:
     build: .
     restart: always
     volumes:
+      - ./accounts:/app/accounts
+      - ./advertising:/app/advertising
+      - ./characters:/app/characters
+      - ./core:/app/core
+      - ./inventory:/app/inventory
+      - ./maps:/app/maps
+      - ./quests:/app/quests
+      - ./sessions:/app/sessions
+      - ./templates:/app/templates
+      - ./static/js:/app/static/js
       - media_data:/app/media
       - static_data:/app/staticfiles
       - tiles_data:/tileserver_data
